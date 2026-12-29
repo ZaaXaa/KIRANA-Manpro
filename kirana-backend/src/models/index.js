@@ -1,21 +1,49 @@
-const sequelize = require('../config/database');
-const User = require('./user');
-const Event = require('./event');
-const Booking = require('./booking');
-const Ticket = require('./ticket');
+const { Sequelize } = require('sequelize');
+const config = require('../config/database');
 
-// Relasi Antar Tabel
-// 1 User bisa punya banyak Booking
+const sequelize = new Sequelize(
+  config.database,
+  config.username,
+  config.password,
+  {
+    host: config.host,
+    port: config.port || 3306,
+    dialect: 'mysql',
+    logging: false,
+    timezone: '+07:00',
+    define: {
+      charset: 'utf8mb4',
+      collate: 'utf8mb4_unicode_ci',
+    },
+  }
+);
+
+// Import models
+const userModel = require('./user');
+const eventModel = require('./event');
+const bookingModel = require('./booking');
+const ticketModel = require('./ticket');
+const notificationModel = require('./notification');
+
+// Initialize models
+const User = userModel(sequelize);
+const Event = eventModel(sequelize);
+const Booking = bookingModel(sequelize);
+const Ticket = ticketModel(sequelize);
+const Notification = notificationModel(sequelize);
+
+// Define associations (relationships)
 User.hasMany(Booking, { foreignKey: 'user_id', as: 'bookings' });
 Booking.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
-// 1 Event bisa punya banyak Booking
 Event.hasMany(Booking, { foreignKey: 'event_id', as: 'bookings' });
 Booking.belongsTo(Event, { foreignKey: 'event_id', as: 'event' });
 
-// 1 Booking bisa punya banyak Ticket (misal beli 2 tiket, ada 2 QR)
 Booking.hasMany(Ticket, { foreignKey: 'booking_id', as: 'tickets' });
 Ticket.belongsTo(Booking, { foreignKey: 'booking_id', as: 'booking' });
+
+User.hasMany(Notification, { foreignKey: 'user_id', as: 'notifications' });
+Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
 module.exports = {
   sequelize,
@@ -23,8 +51,5 @@ module.exports = {
   Event,
   Booking,
   Ticket,
-  user: User,
-  event: Event,
-  booking: Booking,
-  ticket: Ticket,
+  Notification,
 };
