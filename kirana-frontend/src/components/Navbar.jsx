@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { Bell, Menu, X, LogOut, LayoutDashboard, Ticket, Compass } from 'lucide-react';
+import { Bell, Menu, X, LogOut, LayoutDashboard, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { MOCK_NOTIFICATIONS } from '../data/mockData';
+import { fetchEvents, fetchMyBookings } from '../services/api';
+import { formatDateID } from '../data/mockData';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Beranda' },
@@ -16,12 +17,74 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState(MOCK_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState([]);
+  const [readIds, setReadIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('kirana_read_notifs') || '[]');
+    } catch {
+      return [];
+    }
+  });
 
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  useEffect(() => {
+    let active = true;
+    const loadNotifs = async () => {
+      const items = [];
+      const evRes = await fetchEvents();
+      if (evRes.ok && Array.isArray(evRes.data)) {
+        for (const ev of evRes.data.slice(0, 5)) {
+          const remaining = Math.max(0, (ev.quota || 0) - (ev.registered || 0));
+          if (remaining > 0 && remaining / (ev.quota || 1) <= 0.25) {
+            items.push({
+              id: `low-${ev.id}`,
+              title: `Kuota Hampir Penuh: ${ev.title}`,
+              message: `Tersisa ${remaining} dari ${ev.quota} tiket untuk event tanggal ${formatDateID(ev.date)}.`,
+              time: ev.location,
+            });
+          } else if (remaining > 0) {
+            items.push({
+              id: `ev-${ev.id}`,
+              title: ev.title,
+              message: `Pendaftaran dibuka (${remaining} kuota tersisa) — ${formatDateID(ev.date)}.`,
+              time: ev.category || 'Event Terbaru',
+            });
+          }
+        }
+      }
+      if (isAuthenticated) {
+        const bkRes = await fetchMyBookings();
+        if (bkRes.ok && Array.isArray(bkRes.data)) {
+          for (const b of bkRes.data.slice(0, 3)) {
+            const unused = Array.isArray(b.tickets)
+              ? b.tickets.filter((t) => !t.is_used).length
+              : b.checkedIn
+                ? 0
+                : 1;
+            if (unused > 0) {
+              items.unshift({
+                id: `bk-${b.id}`,
+                title: `E-Tiket Siap: ${b.eventTitle}`,
+                message: `Anda memiliki ${unused} tiket aktif belum check-in. Siapkan QR Code di menu Tiket Saya.`,
+                time: formatDateID(b.eventDate),
+              });
+            }
+          }
+        }
+      }
+      if (active) setNotifications(items.slice(0, 6));
+    };
+    loadNotifs();
+    return () => {
+      active = false;
+    };
+  }, [isAuthenticated]);
+
+  const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
 
   const markAllRead = () => {
-    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    const ids = notifications.map((n) => n.id);
+    setReadIds(ids);
+    localStorage.setItem('kirana_read_notifs', JSON.stringify(ids));
   };
 
   const handleLogout = () => {
@@ -44,7 +107,7 @@ export default function Navbar() {
               KIRANA
             </span>
             <span className="block text-[10px] font-medium text-slate-500">
-              Kabupaten ABC
+              Indonesia
             </span>
           </div>
         </Link>
@@ -127,16 +190,25 @@ export default function Navbar() {
                   </button>
                 </div>
                 <div className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
-                  {notifications.map((n) => (
-                    <div
-                      key={n.id}
-                      className={`px-4 py-3 text-sm ${n.read ? 'bg-white' : 'bg-brand-50/50'}`}
-                    >
-                      <p className="font-semibold text-slate-900">{n.title}</p>
-                      <p className="mt-0.5 text-xs text-slate-600">{n.message}</p>
-                      <p className="mt-1 text-[11px] text-slate-400">{n.time}</p>
-                    </div>
-                  ))}
+                  {notifications.length === 0 ? (
+                    <p className="px-4 py-6 text-center text-xs text-slate-500">
+                      Belum ada notifikasi baru.
+                    </p>
+                  ) : (
+                    notifications.map((n) => {
+                      const isRead = readIds.includes(n.id);
+                      return (
+                        <div
+                          key={n.id}
+                          className={`px-4 py-3 text-sm ${isRead ? 'bg-white' : 'bg-brand-50/50'}`}
+                        >
+                          <p className="font-semibold text-slate-900">{n.title}</p>
+                          <p className="mt-0.5 text-xs text-slate-600">{n.message}</p>
+                          <p className="mt-1 text-[11px] text-slate-400">{n.time}</p>
+                        </div>
+                      );
+                    })
+                  )}
                 </div>
               </div>
             )}

@@ -103,13 +103,24 @@ export async function searchEvents({ q = '', category = 'Semua', location = '' }
 
 export async function fetchRecommendations(preferredCategory = '') {
   try {
+    const useCategory = preferredCategory && preferredCategory !== 'Semua' && preferredCategory !== 'Untuk Kamu';
     const res = await api.get('/events/recommendations', {
-      params: preferredCategory && preferredCategory !== 'Semua' ? { categories: preferredCategory } : {},
+      params: useCategory ? { categories: preferredCategory } : {},
     });
     const list = res.data?.data || res.data || [];
     return { ok: true, data: Array.isArray(list) ? list.map(normalizeEvent) : [], source: 'api' };
   } catch (err) {
     return { ok: false, data: [], error: extractError(err, 'Gagal memuat rekomendasi event.'), source: 'api' };
+  }
+}
+
+export async function fetchVenues() {
+  try {
+    const res = await api.get('/events/venues');
+    const list = res.data?.data || res.data || [];
+    return { ok: true, data: Array.isArray(list) ? list : [], source: 'api' };
+  } catch (err) {
+    return { ok: false, data: [], error: extractError(err, 'Gagal memuat daftar venue.'), source: 'api' };
   }
 }
 
@@ -120,12 +131,12 @@ function normalizeBooking(b) {
     ...b,
     eventTitle: b.eventTitle || b.event?.title || 'Event KIRANA',
     eventDate: b.eventDate || b.event?.start_date || '',
-    location: b.location || b.event?.location || 'Kabupaten ABC',
+    location: b.location || b.event?.location || 'Indonesia',
     totalPrice: Number(b.totalPrice ?? b.total_price ?? 0),
     qrCode: b.qrCode || firstTicket?.qr_token || `KRN-${b.id}`,
     qrDataUrl: b.qrDataUrl || firstTicket?.qr_data_url || '',
     checkedIn: Boolean(b.checkedIn ?? firstTicket?.is_used),
-    attendeeName: b.attendeeName || 'Peserta KIRANA',
+    attendeeName: b.attendeeName || b.user?.name || 'Peserta',
   };
 }
 
@@ -237,6 +248,15 @@ export async function deleteEvent(id) {
     return { ok: true, source: 'api' };
   } catch (err) {
     return { ok: false, error: extractError(err, 'Gagal menghapus event.'), source: 'api' };
+  }
+}
+
+export async function promoteToOrganizer(email) {
+  try {
+    const res = await api.patch('/users/promote-organizer', { email });
+    return { ok: true, message: res.data?.message || 'Berhasil dijadikan penyelenggara.', data: res.data?.data };
+  } catch (err) {
+    return { ok: false, error: extractError(err, 'Gagal mengubah role pengguna.') };
   }
 }
 

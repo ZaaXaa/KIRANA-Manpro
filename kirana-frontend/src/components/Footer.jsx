@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Compass, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -20,7 +20,7 @@ export default function Footer() {
               </div>
             </div>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-slate-600">
-              Platform pengelolaan event pariwisata Kabupaten ABC berbasis Sistem Cerdas untuk
+              Platform pengelolaan event pariwisata Indonesia berbasis Sistem Cerdas untuk
               memudahkan pencarian, pemesanan tiket, dan check-in digital.
             </p>
           </div>
@@ -48,7 +48,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row">
-          <p>© 2027 Dinas Komunikasi dan Informatika Kabupaten ABC.</p>
+          <p>© 2027 KIRANA — Katalog Informasi Ragam Acara Nusantara.</p>
           <p>Proyek Manajemen Proyek — S1 Informatika</p>
         </div>
       </div>

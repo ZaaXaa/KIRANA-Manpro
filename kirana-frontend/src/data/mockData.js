@@ -11,7 +11,7 @@ export const CATEGORIES = [
 export const VENUES = [
   {
     id: 1,
-    name: 'Alun-Alun Kabupaten ABC',
+    name: 'Alun-Alun Nusantara',
     address: 'Jl. Merdeka No. 1, Pusat Kota',
     capacity: 5000,
     type: 'Ruang Terbuka',
@@ -35,7 +35,7 @@ export const VENUES = [
   },
   {
     id: 4,
-    name: 'Pusat Konvensi & UMKM ABC',
+    name: 'Pusat Konvensi & UMKM Nusantara',
     address: 'Jl. Pemuda No. 88, Kawasan Niaga',
     capacity: 1500,
     type: 'Indoor',
@@ -50,7 +50,7 @@ export const MOCK_EVENTS = [
     category: 'Budaya & Seni',
     date: '2027-04-12',
     time: '09:00 - 21:00 WIB',
-    location: 'Alun-Alun Kabupaten ABC',
+    location: 'Alun-Alun Nusantara',
     venueId: 1,
     price: 0,
     quota: 500,
@@ -58,7 +58,7 @@ export const MOCK_EVENTS = [
     organizer: 'Dinas Kebudayaan & Pariwisata',
     image: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=1000&q=80',
     description:
-      'Perayaan tahunan seni tari tradisional, parade kostum daerah, dan pertunjukan musik etnik dari seluruh penjuru Kabupaten ABC. Cocok untuk keluarga dan wisatawan.',
+      'Perayaan tahunan seni tari tradisional, parade kostum daerah, dan pertunjukan musik etnik dari seluruh penjuru Nusantara. Cocok untuk keluarga dan wisatawan.',
     highlights: ['Parade 20 sanggar tari daerah', 'Workshop batik gratis', 'Pentas malam kolosal'],
     tags: ['budaya', 'tari', 'keluarga', 'gratis'],
   },
@@ -73,10 +73,10 @@ export const MOCK_EVENTS = [
     price: 25000,
     quota: 400,
     registered: 289,
-    organizer: 'Komunitas Kuliner ABC',
+    organizer: 'Komunitas Kuliner Nusantara',
     image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80',
     description:
-      'Nikmati lebih dari 60 tenant makanan khas pesisir, racikan kopi lokal dari petani Kabupaten ABC, serta live acoustic di tepi pantai menjelang senja.',
+      'Nikmati lebih dari 60 tenant makanan khas pesisir, racikan kopi lokal dari petani Nusantara, serta live acoustic di tepi pantai menjelang senja.',
     highlights: ['60+ booth kuliner autentik', 'Sesi cupping kopi lokal', 'Live acoustic sunset'],
     tags: ['kuliner', 'kopi', 'pantai', 'senja'],
   },
@@ -91,7 +91,7 @@ export const MOCK_EVENTS = [
     price: 75000,
     quota: 350,
     registered: 310,
-    organizer: 'ABC Creative Sound',
+    organizer: 'Nusantara Creative Sound',
     image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1000&q=80',
     description:
       'Pertunjukan musik akustik dan orkestra modern yang memadukan instrumen tradisional dengan aransemen kontemporer bersama musisi lokal berbakat.',
@@ -100,16 +100,16 @@ export const MOCK_EVENTS = [
   },
   {
     id: 4,
-    title: 'ABC Fun Run & Eco Trail 10K',
+    title: 'Nusantara Fun Run & Eco Trail 10K',
     category: 'Olahraga',
     date: '2027-05-16',
     time: '06:00 - 11:00 WIB',
-    location: 'Alun-Alun Kabupaten ABC',
+    location: 'Alun-Alun Nusantara',
     venueId: 1,
     price: 100000,
     quota: 600,
     registered: 428,
-    organizer: 'Komunitas Lari ABC',
+    organizer: 'Komunitas Lari Nusantara',
     image: 'https://images.unsplash.com/photo-1452626038306-9aae5e071dd3?auto=format&fit=crop&w=1000&q=80',
     description:
       'Ajang lari santai dan lintas alam 10K melewati rute ikonik kota dan perbukitan hijau. Termasuk jersey, medali finisher, dan aksi bersih lingkungan.',
@@ -122,7 +122,7 @@ export const MOCK_EVENTS = [
     category: 'Edukasi & UMKM',
     date: '2027-05-24',
     time: '09:00 - 17:00 WIB',
-    location: 'Pusat Konvensi & UMKM ABC',
+    location: 'Pusat Konvensi & UMKM Nusantara',
     venueId: 4,
     price: 0,
     quota: 300,
@@ -130,7 +130,7 @@ export const MOCK_EVENTS = [
     organizer: 'Dinas Koperasi & UMKM',
     image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1000&q=80',
     description:
-      'Pameran produk kreatif lokal dilengkapi seminar pemasaran digital, fotografi produk, dan pendampingan perizinan usaha bagi pelaku UMKM Kabupaten ABC.',
+      'Pameran produk kreatif lokal dilengkapi seminar pemasaran digital, fotografi produk, dan pendampingan perizinan usaha bagi pelaku UMKM Nusantara.',
     highlights: ['Sertifikat peserta', 'Klinik bisnis 1-on-1', 'Bazaar produk unggulan'],
     tags: ['umkm', 'edukasi', 'workshop', 'gratis'],
   },
@@ -145,7 +145,7 @@ export const MOCK_EVENTS = [
     price: 50000,
     quota: 150,
     registered: 98,
-    organizer: 'Komunitas Pecinta Alam ABC',
+    organizer: 'Komunitas Pecinta Alam Nusantara',
     image: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=80',
     description:
       'Pengalaman berkemah di alam terbuka dengan sesi edukasi astronomi sederhana, api unggun bersama, dan jalan pagi menyusuri kawasan wisata pesisir.',
@@ -172,7 +172,7 @@ export const MOCK_NOTIFICATIONS = [
   {
     id: 3,
     title: 'Rekomendasi Event Baru',
-    message: 'Ada 2 event baru sesuai minat Budaya & Kuliner di Kabupaten ABC.',
+    message: 'Ada 2 event baru sesuai minat Budaya & Kuliner di Nusantara.',
     time: '3 hari lalu',
     read: true,
   },

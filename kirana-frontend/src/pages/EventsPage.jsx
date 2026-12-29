@@ -45,7 +45,7 @@ export default function EventsPage() {
         </span>
         <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Katalog Event KIRANA</h1>
         <p className="mt-2 text-sm text-slate-600">
-          Cari acara berdasarkan kata kunci, minat kategori, atau lokasi venue di Kabupaten ABC.
+          Cari acara berdasarkan kata kunci, minat kategori, atau lokasi venue di seluruh Indonesia.
         </p>
       </div>
 

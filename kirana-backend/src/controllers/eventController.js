@@ -47,9 +47,43 @@ exports.search = async (req, res, next) => {
 
 exports.recommend = async (req, res, next) => {
   try {
-    const categories = req.query.categories ? req.query.categories.split(',').map((c) => c.trim()) : [];
-    const limit = parseInt(req.query.limit) || 10;
-    const data = await aiService.getRecommendations(categories, limit);
-    return response(res, 200, true, 'Rekomendasi event', data);
+    const categories = req.query.categories ? req.query.categories.split(',').map((c) => c.trim()).filter(Boolean) : [];
+    const limit = parseInt(req.query.limit, 10) || 10;
+    const result = await aiService.getRecommendations(categories, limit, req.user?.id || null);
+    return response(res, 200, true, 'Rekomendasi event', result.events);
+  } catch (err) { next(err); }
+};
+
+exports.getVenues = async (req, res, next) => {
+  try {
+    const events = await eventService.getAll();
+    const map = new Map();
+    for (const ev of events) {
+      const name = String(ev.location || '').trim() || 'Lokasi Lainnya';
+      if (!map.has(name)) {
+        map.set(name, {
+          id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+          name,
+          address: name,
+          type: 'Venue Event',
+          capacity: 0,
+          eventCount: 0,
+          categories: new Set(),
+          registered: 0,
+        });
+      }
+      const v = map.get(name);
+      v.eventCount += 1;
+      v.capacity = Math.max(v.capacity, Number(ev.quota) || 0);
+      v.registered += Number(ev.registered) || 0;
+      if (ev.category) v.categories.add(ev.category);
+    }
+    const venues = Array.from(map.values())
+      .map((v) => ({
+        ...v,
+        categories: Array.from(v.categories),
+      }))
+      .sort((a, b) => b.eventCount - a.eventCount);
+    return response(res, 200, true, 'Daftar venue dari data event', venues);
   } catch (err) { next(err); }
 };

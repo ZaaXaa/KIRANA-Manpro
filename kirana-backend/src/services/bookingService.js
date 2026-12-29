@@ -1,4 +1,4 @@
-const { booking: Booking, ticket: Ticket, event: Event, sequelize } = require('../models');
+const { booking: Booking, ticket: Ticket, event: Event, user: User, sequelize } = require('../models');
 const QRCode = require('qrcode');
 
 const createBooking = async (userId, eventId, quantity) => {
@@ -66,6 +66,7 @@ const getUserBookings = async (userId) => {
     include: [
       { model: Event, as: 'event' },
       { model: Ticket, as: 'tickets' },
+      { model: User, as: 'user', attributes: ['id', 'name', 'email'] },
     ],
     order: [['createdAt', 'DESC']],
   });

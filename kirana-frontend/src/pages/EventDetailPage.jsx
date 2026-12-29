@@ -8,20 +8,15 @@ import { useAuth } from '../context/AuthContext';
 export default function EventDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
   const [event, setEvent] = useState(null);
   const [quantity, setQuantity] = useState(1);
-  const [attendeeName, setAttendeeName] = useState(user?.name || '');
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
 
   useEffect(() => {
     fetchEventById(id).then((res) => setEvent(res.data));
   }, [id]);
-
-  useEffect(() => {
-    if (user?.name && !attendeeName) setAttendeeName(user.name);
-  }, [user, attendeeName]);
 
   if (!event) {
     return (
@@ -32,19 +27,21 @@ export default function EventDetailPage() {
   }
 
   const remaining = Math.max(0, (event.quota || 0) - (event.registered || 0));
+  const maxQty = Math.max(1, Math.min(10, remaining));
   const total = (event.price || 0) * quantity;
 
   const handleBooking = async (e) => {
     e.preventDefault();
-    if (!attendeeName.trim()) {
-      setFeedback('Mohon isi nama lengkap peserta.');
+    if (!isAuthenticated) {
+      navigate('/login');
       return;
     }
+    const qty = Math.min(maxQty, Math.max(1, parseInt(quantity, 10) || 1));
     setSubmitting(true);
     setFeedback('');
     const res = await createBooking({
       event_id: event.id,
-      quantity,
+      quantity: qty,
     });
     setSubmitting(false);
     if (!res.ok) {
@@ -162,31 +159,66 @@ export default function EventDetailPage() {
 
             <div className="mt-4 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Nama Lengkap Peserta
-                </label>
-                <input
-                  type="text"
-                  value={attendeeName}
-                  onChange={(e) => setAttendeeName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
-                  className="input-field"
-                  required
-                />
+                <p className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Pemesan Tiket
+                </p>
+                {isAuthenticated ? (
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm">
+                    <p className="font-semibold text-slate-900">{user?.name}</p>
+                    <p className="text-xs text-slate-500">{user?.email}</p>
+                  </div>
+                ) : (
+                  <p className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
+                    Silakan <Link to="/login" className="font-bold underline">masuk</Link> terlebih
+                    dahulu untuk memesan tiket atas nama akun Anda.
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Jumlah Tiket
+                  Jumlah Tiket {remaining > 0 ? `(maks. ${maxQty})` : ''}
                 </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={Math.min(5, remaining || 1)}
-                  value={quantity}
-                  onChange={(e) => setQuantity(Math.max(1, Number(e.target.value)))}
-                  className="input-field"
-                />
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={remaining === 0 || quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="btn-secondary !h-10 !w-10 !p-0 text-lg font-bold"
+                    aria-label="Kurangi tiket"
+                  >
+                    −
+                  </button>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    disabled={remaining === 0}
+                    value={quantity}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/\D/g, '');
+                      if (raw === '') {
+                        setQuantity('');
+                        return;
+                      }
+                      const num = parseInt(raw, 10);
+                      setQuantity(Math.min(maxQty, num));
+                    }}
+                    onBlur={() => {
+                      const num = parseInt(quantity, 10);
+                      setQuantity(Number.isNaN(num) || num < 1 ? 1 : Math.min(maxQty, num));
+                    }}
+                    className="input-field text-center font-bold"
+                  />
+                  <button
+                    type="button"
+                    disabled={remaining === 0 || quantity >= maxQty}
+                    onClick={() => setQuantity((q) => Math.min(maxQty, q + 1))}
+                    className="btn-secondary !h-10 !w-10 !p-0 text-lg font-bold"
+                    aria-label="Tambah tiket"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -201,8 +233,18 @@ export default function EventDetailPage() {
               </p>
             )}
 
-            <button type="submit" disabled={submitting} className="btn-accent mt-5 w-full py-3">
-              {submitting ? 'Memproses...' : 'Daftar & Dapatkan QR Code'}
+            <button
+              type="submit"
+              disabled={submitting || remaining === 0}
+              className="btn-accent mt-5 w-full py-3"
+            >
+              {remaining === 0
+                ? 'Kuota Penuh'
+                : !isAuthenticated
+                  ? 'Masuk untuk Memesan Tiket'
+                  : submitting
+                    ? 'Memproses...'
+                    : 'Daftar & Dapatkan QR Code'}
             </button>
             <p className="mt-3 text-center text-[11px] text-slate-400">
               E-tiket & QR Code langsung tersedia di halaman Tiket Saya.

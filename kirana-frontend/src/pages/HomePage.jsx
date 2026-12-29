@@ -4,22 +4,28 @@ import { Search, Sparkles, Calendar, MapPin, ArrowRight, QrCode, BarChart3 } fro
 import EventCard from '../components/EventCard';
 import { CATEGORIES } from '../data/mockData';
 import { fetchEvents, fetchRecommendations } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function HomePage() {
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('Semua');
   const [events, setEvents] = useState([]);
   const [recommended, setRecommended] = useState([]);
-  const [interest, setInterest] = useState('Budaya & Seni');
+  const [interest, setInterest] = useState(() => {
+    const saved = localStorage.getItem('kirana_preferred_category');
+    return saved || 'Untuk Kamu';
+  });
 
   useEffect(() => {
     fetchEvents().then((res) => setEvents(res.data));
   }, []);
 
   useEffect(() => {
-    fetchRecommendations(interest).then((res) => setRecommended(res.data));
-  }, [interest]);
+    const pref = interest === 'Untuk Kamu' ? '' : interest;
+    fetchRecommendations(pref).then((res) => setRecommended(res.data));
+  }, [interest, isAuthenticated]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -41,7 +47,7 @@ export default function HomePage() {
               Platform Event Pariwisata Berbasis Sistem Cerdas
             </span>
             <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl sm:leading-tight">
-              Temukan Ragam Acara Terbaik di Kabupaten ABC
+              Temukan Ragam Acara Terbaik di Indonesia
             </h1>
             <p className="mt-4 text-base leading-relaxed text-brand-100 sm:text-lg">
               Jelajahi kalender festival budaya, kuliner, konser, dan wisata alam. Pesan tiket
@@ -109,7 +115,7 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {CATEGORIES.slice(1, 5).map((cat) => (
+            {['Untuk Kamu', ...CATEGORIES.slice(1, 5)].map((cat) => (
               <button
                 key={cat}
                 type="button"
@@ -140,7 +146,7 @@ export default function HomePage() {
             <div>
               <h2 className="text-2xl font-extrabold text-slate-900">Agenda Event Terbaru</h2>
               <p className="mt-1 text-sm text-slate-600">
-                Daftar kegiatan pariwisata dan budaya mendatang di Kabupaten ABC.
+                Daftar kegiatan pariwisata dan budaya mendatang di Indonesia.
               </p>
             </div>
             <Link
@@ -170,7 +176,7 @@ export default function HomePage() {
               <h3 className="mt-4 text-xl font-bold text-slate-900">Kalender Event Terintegrasi</h3>
               <p className="mt-2 text-sm text-slate-600">
                 Lihat seluruh jadwal kegiatan per bulan agar tidak melewatkan festival favorit di
-                Kabupaten ABC.
+                Indonesia.
               </p>
             </div>
             <Link to="/calendar" className="btn-primary mt-6 w-fit">

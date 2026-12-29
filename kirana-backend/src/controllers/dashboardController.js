@@ -1,12 +1,14 @@
 const { Event, Booking, Ticket } = require('../models');
+const aiService = require('../services/aiService');
 const { response } = require('../utils/response');
 
 exports.getStats = async (req, res, next) => {
   try {
-    const [events, totalParticipants, checkedInToday] = await Promise.all([
+    const [events, totalParticipants, checkedInToday, clusters] = await Promise.all([
       Event.findAll(),
-      Booking.sum('quantity').then((n) => Number(n) || 0),
+      Booking.sum('quantity', { where: { status: 'paid' } }).then((n) => Number(n) || 0),
       Ticket.count({ where: { is_used: true } }).catch(() => 0),
+      aiService.getParticipantClusters(),
     ]);
 
     const totalEvents = events.length;
@@ -18,7 +20,7 @@ exports.getStats = async (req, res, next) => {
       totalParticipants,
       occupancyRate,
       checkedInToday,
-      clusters: [],
+      clusters,
     });
   } catch (err) {
     next(err);

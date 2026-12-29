@@ -1,8 +1,8 @@
 const sequelize = require('../config/database');
-const User = require('./User');
-const Event = require('./Event');
-const Booking = require('./Booking');
-const Ticket = require('./Ticket');
+const User = require('./user');
+const Event = require('./event');
+const Booking = require('./booking');
+const Ticket = require('./ticket');
 
 // Relasi Antar Tabel
 // 1 User bisa punya banyak Booking

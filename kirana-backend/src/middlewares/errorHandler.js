@@ -9,8 +9,11 @@ const errorHandler = (err, req, res, next) => {
   }
 
   // Validasi / unique constraint dari Sequelize -> 400
-  if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
-    return response(res, 400, false, err.message);
+  if (err.name === 'SequelizeUniqueConstraintError') {
+    return response(res, 400, false, 'Data sudah terdaftar');
+  }
+  if (err.name === 'SequelizeValidationError') {
+    return response(res, 400, false, 'Data yang dikirim tidak valid');
   }
 
   // Token JWT invalid / expired -> 401

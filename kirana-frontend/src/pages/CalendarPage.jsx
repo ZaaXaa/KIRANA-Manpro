@@ -43,7 +43,7 @@ export default function CalendarPage() {
       <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600">
         <CalendarIcon className="h-4 w-4" /> Agenda Tahunan
       </div>
-      <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Kalender Event Kabupaten ABC</h1>
+      <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Kalender Event Indonesia</h1>
       <p className="mt-2 text-sm text-slate-600">
         Ringkasan jadwal seluruh kegiatan pariwisata, budaya, dan ekonomi kreatif secara kronologis.
       </p>

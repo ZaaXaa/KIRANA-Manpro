@@ -39,8 +39,9 @@ export function AuthProvider({ children }) {
         consent_pdp: true,
       });
       const token = res.data?.token || res.data?.data?.token;
-      const profile = res.data?.user || res.data?.data?.user || { name, email, role: 'peserta', interest };
+      const profile = res.data?.user || res.data?.data?.user || { name, email, role: 'peserta' };
       if (token) localStorage.setItem('kirana_token', token);
+      localStorage.setItem('kirana_preferred_category', interest);
       localStorage.setItem('kirana_user', JSON.stringify(profile));
       setUser(profile);
       return { ok: true, user: profile };

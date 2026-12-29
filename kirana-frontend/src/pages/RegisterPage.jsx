@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Compass, UserPlus, AlertCircle } from 'lucide-react';
+import { UserPlus, AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORIES } from '../data/mockData';
 
@@ -32,9 +32,11 @@ export default function RegisterPage() {
     <div className="flex min-h-[calc(100vh-12rem)] items-center justify-center px-4 py-12">
       <div className="card w-full max-w-md p-8">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
-            <Compass className="h-6 w-6" />
-          </div>
+          <img
+            src="/brand/kirana-icon.svg"
+            alt="Logo KIRANA"
+            className="mx-auto h-12 w-12 rounded-2xl shadow-sm"
+          />
           <h1 className="mt-4 text-2xl font-extrabold text-slate-900">Daftar Akun KIRANA</h1>
           <p className="mt-1 text-sm text-slate-500">
             Pilih minat Anda untuk mendapatkan rekomendasi event yang relevan.
@@ -90,7 +92,7 @@ export default function RegisterPage() {
 
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-              Minat Kategori Event
+              Minat Kategori Event Awal
             </label>
             <select
               value={interest}
@@ -103,6 +105,10 @@ export default function RegisterPage() {
                 </option>
               ))}
             </select>
+            <p className="mt-1 text-[11px] text-slate-400">
+              Disimpan di perangkat ini untuk rekomendasi awal; selanjutnya rekomendasi menyesuaikan
+              riwayat pemesanan akun Anda.
+            </p>
           </div>
 
           <label className="flex items-start gap-2.5 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">

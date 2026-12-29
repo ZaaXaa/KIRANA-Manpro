@@ -13,6 +13,7 @@ import {
   Trash2,
   X,
   Camera,
+  UserCheck,
 } from 'lucide-react';
 import QRScanner from '../components/QRScanner';
 import {
@@ -22,10 +23,16 @@ import {
   updateEvent,
   deleteEvent,
   submitCheckIn,
+  promoteToOrganizer,
 } from '../services/api';
 import { CATEGORIES, formatDateID } from '../data/mockData';
+import { useAuth } from '../context/AuthContext';
 
 export default function DashboardPage() {
+  const { user } = useAuth();
+  const [promoteEmail, setPromoteEmail] = useState('');
+  const [promoting, setPromoting] = useState(false);
+  const [promoteMsg, setPromoteMsg] = useState(null);
   const [stats, setStats] = useState(null);
   const [events, setEvents] = useState([]);
   const [dataSource, setDataSource] = useState('demo');
@@ -41,7 +48,7 @@ export default function DashboardPage() {
     category: 'Budaya & Seni',
     start_date: '2027-06-20T09:00',
     end_date: '2027-06-20T17:00',
-    location: 'Alun-Alun Kabupaten ABC',
+    location: 'Jakarta, Indonesia',
     price: 0,
     quota: 200,
     image_url: '',
@@ -90,7 +97,7 @@ export default function DashboardPage() {
       category: ev.category || 'Budaya & Seni',
       start_date: toLocalInput(ev.start_date || ev.date, '2027-06-20T09:00'),
       end_date: toLocalInput(ev.end_date || ev.start_date || ev.date, '2027-06-20T17:00'),
-      location: ev.location || 'Alun-Alun Kabupaten ABC',
+      location: ev.location || 'Jakarta, Indonesia',
       price: ev.price ?? 0,
       quota: ev.quota ?? 200,
       image_url: ev.image_url || ev.image || '',
@@ -136,7 +143,7 @@ export default function DashboardPage() {
       category: 'Budaya & Seni',
       start_date: '2027-06-20T09:00',
       end_date: '2027-06-20T17:00',
-      location: 'Alun-Alun Kabupaten ABC',
+      location: 'Jakarta, Indonesia',
       price: 0,
       quota: 200,
       image_url: '',
@@ -223,7 +230,7 @@ export default function DashboardPage() {
               type="text"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="Contoh: Festival Seni Daerah ABC 2027"
+              placeholder="Contoh: Festival Seni Nusantara 2027"
               className="input-field"
               required
             />
@@ -355,7 +362,7 @@ export default function DashboardPage() {
             <Calendar className="h-5 w-5 text-brand-600" />
           </div>
           <p className="mt-2 text-3xl font-extrabold text-slate-900">{events.length}</p>
-          <p className="mt-1 text-xs text-slate-500">Aktif di Kabupaten ABC</p>
+          <p className="mt-1 text-xs text-slate-500">Aktif di Indonesia</p>
         </div>
 
         <div className="card p-5">
@@ -402,25 +409,31 @@ export default function DashboardPage() {
             </h2>
           </div>
           <p className="mt-1 text-xs text-slate-500">
-            Segmentasi sederhana berdasarkan kategori event dan minat peserta untuk membantu
-            perencanaan promosi Diskominfo.
+            Pengelompokan nyata event dan peserta (tiket lunas) berdasarkan kategori dari database
+            MySQL untuk membantu evaluasi dan perencanaan promosi.
           </p>
 
           <div className="mt-6 space-y-5">
-            {(stats?.clusters || []).map((c) => (
-              <div key={c.id}>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-bold text-slate-900">{c.name}</span>
-                  <span className="font-semibold text-slate-600">
-                    {c.count} peserta ({c.share}%)
-                  </span>
-                </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-                  <div className={`h-full rounded-full ${c.color}`} style={{ width: `${c.share}%` }} />
-                </div>
-                <p className="mt-1 text-xs text-slate-500">{c.description}</p>
+            {(stats?.clusters || []).length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">
+                Belum ada data pengelompokan. Tambahkan event atau tunggu transaksi peserta pertama.
               </div>
-            ))}
+            ) : (
+              (stats?.clusters || []).map((c) => (
+                <div key={c.id}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="font-bold text-slate-900">{c.name}</span>
+                    <span className="font-semibold text-slate-600">
+                      {c.count} peserta ({c.share}%)
+                    </span>
+                  </div>
+                  <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                    <div className={`h-full rounded-full ${c.color}`} style={{ width: `${c.share}%` }} />
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">{c.description}</p>
+                </div>
+              ))
+            )}
           </div>
         </div>
 
@@ -573,6 +586,61 @@ export default function DashboardPage() {
           </table>
         </div>
       </div>
+
+      {/* Admin Only: Promote User to Penyelenggara */}
+      {user?.role === 'admin' && (
+        <div className="card mt-8 p-6">
+          <div className="flex items-center gap-2">
+            <UserCheck className="h-5 w-5 text-brand-600" />
+            <h2 className="text-base font-bold text-slate-900">Jadikan Pengguna sebagai Penyelenggara</h2>
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            Masukkan email akun peserta yang sudah terdaftar untuk memberinya akses penyelenggara
+            (tambah/edit event &amp; check-in QR). Pemberian role <strong>admin</strong> tetap
+            dilakukan melalui SQL.
+          </p>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!promoteEmail.trim()) return;
+              setPromoting(true);
+              setPromoteMsg(null);
+              const res = await promoteToOrganizer(promoteEmail.trim());
+              setPromoting(false);
+              if (res.ok) {
+                setPromoteMsg({ type: 'success', text: res.message });
+                setPromoteEmail('');
+              } else {
+                setPromoteMsg({ type: 'error', text: res.error });
+              }
+            }}
+            className="mt-4 flex flex-col gap-3 sm:flex-row"
+          >
+            <input
+              type="email"
+              value={promoteEmail}
+              onChange={(e) => setPromoteEmail(e.target.value)}
+              placeholder="Contoh: panitia@kirana.id"
+              className="input-field sm:max-w-md"
+              required
+            />
+            <button type="submit" disabled={promoting} className="btn-primary whitespace-nowrap">
+              {promoting ? 'Memproses...' : 'Jadikan Penyelenggara'}
+            </button>
+          </form>
+          {promoteMsg && (
+            <p
+              className={`mt-3 rounded-xl px-3 py-2 text-xs font-medium ${
+                promoteMsg.type === 'success'
+                  ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
+                  : 'border border-rose-200 bg-rose-50 text-rose-800'
+              }`}
+            >
+              {promoteMsg.text}
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }
