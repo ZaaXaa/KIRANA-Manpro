@@ -25,7 +25,7 @@ Platform pengelolaan event pariwisata Kabupaten ABC berbasis Sistem Cerdas seder
    cd kirana-backend
    npm install
    ```
-2. Buat file `.env` di dalam `kirana-backend/` (sesuaikan dengan konfigurasi MySQL lokal):
+2. Salin `.env.example` menjadi `.env` di dalam `kirana-backend/` lalu sesuaikan dengan konfigurasi MySQL lokal:
    ```env
    NODE_ENV=development
    PORT=3000
@@ -34,11 +34,11 @@ Platform pengelolaan event pariwisata Kabupaten ABC berbasis Sistem Cerdas seder
    DB_NAME=kirana_db
    DB_USER=root
    DB_PASS=
-   JWT_SECRET=ganti_dengan_secret_yang_aman
+   JWT_SECRET=ganti_dengan_secret_yang_aman_minimal_32_karakter
    JWT_EXPIRES_IN=1d
    ```
 3. Pastikan database `kirana_db` sudah dibuat di MySQL (bisa lewat phpMyAdmin).
-   - Jika tabel belum ada, jalankan migrasi (`npm run db:migrate`) atau aktifkan sementara `await sequelize.sync({ alter: true });` di `kirana-backend/server.js`.
+   - Saat `NODE_ENV=development`, `server.js` otomatis menjalankan `sequelize.sync({ alter: true })` untuk menyiapkan seluruh tabel (`users`, `events`, `bookings`, `tickets`, `notifications`).
 4. Jalankan server backend:
    ```bash
    npm run dev
@@ -105,6 +105,8 @@ Endpoint `/auth/register` secara default hanya mengizinkan role `peserta` atau `
 | | `GET` | `/bookings/my` | Daftar tiket milik pengguna |
 | | `POST` | `/bookings/check-in` | Validasi QR Code (`penyelenggara` / `admin`) |
 | **Dashboard** | `GET` | `/dashboard/stats` | Statistik dashboard (`penyelenggara` / `admin`) |
+| **Notifications** | `GET` | `/notifications` | Daftar notifikasi pengguna login |
+| | `PUT` | `/notifications/:id/read` | Tandai notifikasi sudah dibaca |
 
 ---
 
