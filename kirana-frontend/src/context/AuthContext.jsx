@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
     }
   };
 
-  const register = async (name, email, password, interest = 'Budaya & Seni') => {
+  const register = async (name, email, password, interest = 'Budaya') => {
     try {
       const res = await api.post('/auth/register', {
         name,

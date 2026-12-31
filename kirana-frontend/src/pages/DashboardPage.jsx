@@ -45,7 +45,7 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState({
     title: '',
-    category: 'Budaya & Seni',
+    category: 'Budaya',
     start_date: '2027-06-20T09:00',
     end_date: '2027-06-20T17:00',
     location: 'Jakarta, Indonesia',
@@ -94,7 +94,7 @@ export default function DashboardPage() {
     };
     setForm({
       title: ev.title || '',
-      category: ev.category || 'Budaya & Seni',
+      category: ev.category || 'Budaya',
       start_date: toLocalInput(ev.start_date || ev.date, '2027-06-20T09:00'),
       end_date: toLocalInput(ev.end_date || ev.start_date || ev.date, '2027-06-20T17:00'),
       location: ev.location || 'Jakarta, Indonesia',
@@ -140,7 +140,7 @@ export default function DashboardPage() {
     setShowAddForm(false);
     setForm({
       title: '',
-      category: 'Budaya & Seni',
+      category: 'Budaya',
       start_date: '2027-06-20T09:00',
       end_date: '2027-06-20T17:00',
       location: 'Jakarta, Indonesia',
@@ -211,7 +211,28 @@ export default function DashboardPage() {
           </span>
           <button
             type="button"
-            onClick={() => setShowAddForm((prev) => !prev)}
+            onClick={() => {
+              if (showAddForm) {
+                setShowAddForm(false);
+                setEditingId(null);
+              } else {
+                setEditingId(null);
+                setForm({
+                  title: '',
+                  category: 'Budaya',
+                  start_date: '2027-06-20T09:00',
+                  end_date: '2027-06-20T17:00',
+                  location: 'Jakarta, Indonesia',
+                  price: 0,
+                  quota: 200,
+                  image_url: '',
+                  description: '',
+                });
+                setShowAddForm(true);
+              }
+              setFormError('');
+              setFormSuccess('');
+            }}
             className="btn-primary !py-2"
           >
             {showAddForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
@@ -220,10 +241,12 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Add Event Form */}
+      {/* Add / Edit Event Form */}
       {showAddForm && (
         <form onSubmit={handleCreateEvent} className="card mt-6 grid gap-4 p-6 sm:grid-cols-2">
-          <h2 className="text-lg font-bold text-slate-900 sm:col-span-2">Buat Event Baru</h2>
+          <h2 className="text-lg font-bold text-slate-900 sm:col-span-2">
+            {editingId ? 'Edit Event' : 'Buat Event Baru'}
+          </h2>
           <div className="sm:col-span-2">
             <label className="mb-1 block text-xs font-semibold text-slate-700">Judul Event</label>
             <input
@@ -341,7 +364,7 @@ export default function DashboardPage() {
               </div>
             )}
             <button type="submit" disabled={saving} className="btn-accent">
-              {saving ? 'Menyimpan...' : 'Simpan Event'}
+              {saving ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Simpan Event'}
             </button>
           </div>
         </form>
@@ -373,7 +396,7 @@ export default function DashboardPage() {
           <p className="mt-2 text-3xl font-extrabold text-slate-900">
             {stats?.totalParticipants?.toLocaleString('id-ID') ?? '—'}
           </p>
-          <p className="mt-1 text-xs text-emerald-600">+12% dibanding bulan lalu</p>
+          <p className="mt-1 text-xs text-slate-500">Dari seluruh tiket lunas</p>
         </div>
 
         <div className="card p-5">
@@ -395,7 +418,9 @@ export default function DashboardPage() {
           <p className="mt-2 text-3xl font-extrabold text-slate-900">
             {stats?.checkedInToday ?? '—'}
           </p>
-          <p className="mt-1 text-xs text-slate-500">Terverifikasi via QR Code</p>
+          <p className="mt-1 text-xs text-slate-500">
+            Total terverifikasi: {stats?.totalCheckedIn ?? '—'}
+          </p>
         </div>
       </div>
 

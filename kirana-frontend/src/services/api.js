@@ -86,16 +86,36 @@ function normalizeEvent(ev) {
 export async function searchEvents({ q = '', category = 'Semua', location = '' }) {
   try {
     const trimmedQ = q.trim();
+    const trimmedCat = category && category !== 'Semua' ? category.trim() : '';
+    const trimmedLoc = location.trim();
     const res = trimmedQ
       ? await api.get('/events/search', { params: { q: trimmedQ } })
       : await api.get('/events', {
           params: {
-            ...(category && category !== 'Semua' ? { category } : {}),
-            ...(location.trim() ? { location: location.trim() } : {}),
+            ...(trimmedCat ? { category: trimmedCat } : {}),
+            ...(trimmedLoc ? { location: trimmedLoc } : {}),
           },
         });
     const list = res.data?.data || res.data || [];
-    return { ok: true, data: Array.isArray(list) ? list.map(normalizeEvent) : [], source: 'api' };
+    let normalized = Array.isArray(list) ? list.map(normalizeEvent) : [];
+
+    // Saat memakai smart search (/events/search), terapkan juga filter kategori & lokasi
+    if (trimmedQ) {
+      if (trimmedCat) {
+        const catLower = trimmedCat.toLowerCase();
+        normalized = normalized.filter(
+          (ev) => String(ev.category || '').trim().toLowerCase() === catLower
+        );
+      }
+      if (trimmedLoc) {
+        const locLower = trimmedLoc.toLowerCase();
+        normalized = normalized.filter((ev) =>
+          String(ev.location || '').toLowerCase().includes(locLower)
+        );
+      }
+    }
+
+    return { ok: true, data: normalized, source: 'api' };
   } catch (err) {
     return { ok: false, data: [], error: extractError(err, 'Gagal mencari event.'), source: 'api' };
   }
@@ -231,10 +251,11 @@ export async function updateEvent(id, payload) {
     ...(payload.image_url ? { image_url: payload.image_url } : {}),
   };
   try {
-    await api.put(`/events/${id}`, apiPayload);
+    const res = await api.put(`/events/${id}`, apiPayload);
+    const updated = res.data?.data || { id, ...apiPayload };
     return {
       ok: true,
-      data: normalizeEvent({ id, ...apiPayload }),
+      data: normalizeEvent(updated),
       source: 'api',
     };
   } catch (err) {
@@ -257,6 +278,29 @@ export async function promoteToOrganizer(email) {
     return { ok: true, message: res.data?.message || 'Berhasil dijadikan penyelenggara.', data: res.data?.data };
   } catch (err) {
     return { ok: false, error: extractError(err, 'Gagal mengubah role pengguna.') };
+  }
+}
+
+export async function fetchNotifications() {
+  try {
+    const res = await api.get('/notifications');
+    const payload = res.data?.data || {};
+    return {
+      ok: true,
+      data: Array.isArray(payload.notifications) ? payload.notifications : [],
+      unreadCount: Number(payload.unreadCount) || 0,
+    };
+  } catch (err) {
+    return { ok: false, data: [], unreadCount: 0, error: extractError(err, 'Gagal memuat notifikasi.') };
+  }
+}
+
+export async function markNotificationRead(id) {
+  try {
+    await api.put(`/notifications/${id}/read`);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: extractError(err, 'Gagal menandai notifikasi.') };
   }
 }
 

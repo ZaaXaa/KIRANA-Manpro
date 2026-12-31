@@ -5,7 +5,9 @@ const registerSchema = Joi.object({
   email: Joi.string().email().required(),
   password: Joi.string().min(6).required(),
   phone: Joi.string().allow('', null).optional(),
-  role: Joi.string().valid('peserta', 'penyelenggara').default('peserta'),
+  role: Joi.string().valid('peserta').default('peserta').messages({
+    'any.only': 'Registrasi publik hanya diizinkan untuk role peserta',
+  }),
   consent_pdp: Joi.boolean().valid(true).required().messages({
     'any.only': 'Anda harus menyetujui kebijakan privasi (UU PDP)',
   }),

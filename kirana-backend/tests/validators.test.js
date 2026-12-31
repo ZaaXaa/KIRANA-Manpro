@@ -34,7 +34,7 @@ test('registerSchema menolak jika consent_pdp false atau tidak dikirim', () => {
   assert.ok(resMissing.error);
 });
 
-test('registerSchema menolak registrasi role admin dan password pendek', () => {
+test('registerSchema menolak registrasi role admin/penyelenggara dan password pendek', () => {
   const adminAttempt = registerSchema.validate({
     name: 'Hacker',
     email: 'admin@kirana.id',
@@ -43,6 +43,15 @@ test('registerSchema menolak registrasi role admin dan password pendek', () => {
     consent_pdp: true,
   });
   assert.ok(adminAttempt.error);
+
+  const organizerAttempt = registerSchema.validate({
+    name: 'Self Organizer',
+    email: 'org@kirana.id',
+    password: 'password123',
+    role: 'penyelenggara',
+    consent_pdp: true,
+  });
+  assert.ok(organizerAttempt.error);
 
   const shortPass = registerSchema.validate({
     name: 'Budi',

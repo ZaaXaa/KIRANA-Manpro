@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { Bell, Menu, X, LogOut, LayoutDashboard, Ticket } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { fetchEvents, fetchMyBookings } from '../services/api';
+import { fetchEvents, fetchMyBookings, fetchNotifications, markNotificationRead } from '../services/api';
 import { formatDateID } from '../data/mockData';
 
 const NAV_ITEMS = [
@@ -30,6 +30,26 @@ export default function Navbar() {
     let active = true;
     const loadNotifs = async () => {
       const items = [];
+      if (isAuthenticated) {
+        const apiNotif = await fetchNotifications();
+        if (apiNotif.ok && Array.isArray(apiNotif.data)) {
+          for (const n of apiNotif.data) {
+            items.push({
+              id: `db-${n.id}`,
+              dbId: n.id,
+              isReadServer: Boolean(n.is_read),
+              title:
+                n.type === 'success'
+                  ? 'Booking Berhasil'
+                  : n.type === 'warning'
+                    ? 'Peringatan'
+                    : 'Notifikasi KIRANA',
+              message: n.message,
+              time: formatDateID(n.createdAt),
+            });
+          }
+        }
+      }
       const evRes = await fetchEvents();
       if (evRes.ok && Array.isArray(evRes.data)) {
         for (const ev of evRes.data.slice(0, 5)) {
@@ -41,7 +61,7 @@ export default function Navbar() {
               message: `Tersisa ${remaining} dari ${ev.quota} tiket untuk event tanggal ${formatDateID(ev.date)}.`,
               time: ev.location,
             });
-          } else if (remaining > 0) {
+          } else if (remaining > 0 && items.length < 6) {
             items.push({
               id: `ev-${ev.id}`,
               title: ev.title,
@@ -51,7 +71,7 @@ export default function Navbar() {
           }
         }
       }
-      if (isAuthenticated) {
+      if (isAuthenticated && items.filter((i) => i.dbId).length === 0) {
         const bkRes = await fetchMyBookings();
         if (bkRes.ok && Array.isArray(bkRes.data)) {
           for (const b of bkRes.data.slice(0, 3)) {
@@ -71,7 +91,7 @@ export default function Navbar() {
           }
         }
       }
-      if (active) setNotifications(items.slice(0, 6));
+      if (active) setNotifications(items.slice(0, 8));
     };
     loadNotifs();
     return () => {
@@ -79,12 +99,23 @@ export default function Navbar() {
     };
   }, [isAuthenticated]);
 
-  const unreadCount = notifications.filter((n) => !readIds.includes(n.id)).length;
+  const unreadCount = notifications.filter(
+    (n) => !n.isReadServer && !readIds.includes(n.id)
+  ).length;
 
-  const markAllRead = () => {
+  const markAllRead = async () => {
     const ids = notifications.map((n) => n.id);
-    setReadIds(ids);
-    localStorage.setItem('kirana_read_notifs', JSON.stringify(ids));
+    const merged = Array.from(new Set([...readIds, ...ids]));
+    setReadIds(merged);
+    localStorage.setItem('kirana_read_notifs', JSON.stringify(merged));
+    setNotifications((prev) => prev.map((n) => ({ ...n, isReadServer: true })));
+
+    const unreadDbIds = notifications
+      .filter((n) => n.dbId && !n.isReadServer)
+      .map((n) => n.dbId);
+    if (unreadDbIds.length > 0) {
+      await Promise.all(unreadDbIds.map((dbId) => markNotificationRead(dbId)));
+    }
   };
 
   const handleLogout = () => {
@@ -196,7 +227,7 @@ export default function Navbar() {
                     </p>
                   ) : (
                     notifications.map((n) => {
-                      const isRead = readIds.includes(n.id);
+                      const isRead = n.isReadServer || readIds.includes(n.id);
                       return (
                         <div
                           key={n.id}

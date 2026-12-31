@@ -1,11 +1,14 @@
 export const CATEGORIES = [
   'Semua',
-  'Budaya & Seni',
-  'Festival Kuliner',
-  'Musik & Konser',
-  'Wisata Alam',
+  'Budaya',
+  'Seni',
+  'Kuliner',
+  'Musik',
   'Olahraga',
-  'Edukasi & UMKM',
+  'Edukasi',
+  'Tradisional',
+  'Alam',
+  'Kesehatan',
 ];
 
 export const VENUES = [
@@ -47,7 +50,7 @@ export const MOCK_EVENTS = [
   {
     id: 1,
     title: 'Festival Budaya & Tari Nusantara 2027',
-    category: 'Budaya & Seni',
+    category: 'Budaya',
     date: '2027-04-12',
     time: '09:00 - 21:00 WIB',
     location: 'Alun-Alun Nusantara',
@@ -65,7 +68,7 @@ export const MOCK_EVENTS = [
   {
     id: 2,
     title: 'Jelajah Kuliner Pesisir & Kopi Lokal',
-    category: 'Festival Kuliner',
+    category: 'Kuliner',
     date: '2027-04-18',
     time: '15:00 - 22:00 WIB',
     location: 'Pantai Harapan Indah',
@@ -83,7 +86,7 @@ export const MOCK_EVENTS = [
   {
     id: 3,
     title: 'Konser Senandung Malam di Gedung Kesenian',
-    category: 'Musik & Konser',
+    category: 'Musik',
     date: '2027-05-03',
     time: '19:00 - 22:30 WIB',
     location: 'Gedung Kesenian Nusantara',
@@ -119,7 +122,7 @@ export const MOCK_EVENTS = [
   {
     id: 5,
     title: 'Pameran Ekonomi Kreatif & Workshop UMKM',
-    category: 'Edukasi & UMKM',
+    category: 'Edukasi',
     date: '2027-05-24',
     time: '09:00 - 17:00 WIB',
     location: 'Pusat Konvensi & UMKM Nusantara',
@@ -137,7 +140,7 @@ export const MOCK_EVENTS = [
   {
     id: 6,
     title: 'Kemah Wisata & Pengamatan Bintang Bukit Asri',
-    category: 'Wisata Alam',
+    category: 'Alam',
     date: '2027-06-05',
     time: '14:00 - 09:00 WIB',
     location: 'Pantai Harapan Indah',
@@ -186,7 +189,7 @@ export const MOCK_CLUSTERS = [
     count: 625,
     color: 'bg-brand-500',
     description: 'Peserta dominan memilih event gratis, ruang terbuka, dan kategori Budaya & Seni.',
-    topCategory: 'Budaya & Seni',
+    topCategory: 'Budaya',
   },
   {
     id: 'cluster-b',
@@ -194,8 +197,8 @@ export const MOCK_CLUSTERS = [
     share: 34,
     count: 558,
     color: 'bg-accent-500',
-    description: 'Tertarik pada Festival Kuliner, Musik & Konser dengan jadwal sore hingga malam.',
-    topCategory: 'Festival Kuliner',
+    description: 'Tertarik pada event Kuliner dan Musik dengan jadwal sore hingga malam.',
+    topCategory: 'Kuliner',
   },
   {
     id: 'cluster-c',
@@ -203,7 +206,7 @@ export const MOCK_CLUSTERS = [
     share: 28,
     count: 460,
     color: 'bg-emerald-500',
-    description: 'Memilih kegiatan pagi/akhir pekan seperti Fun Run dan Wisata Alam.',
+    description: 'Memilih kegiatan pagi/akhir pekan seperti Fun Run dan wisata Alam.',
     topCategory: 'Olahraga',
   },
 ];

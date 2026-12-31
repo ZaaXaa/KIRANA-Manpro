@@ -26,21 +26,26 @@ exports.create = async (req, res, next) => {
 
 exports.update = async (req, res, next) => {
   try {
+    const existing = await eventService.getById(req.params.id);
+    if (!existing) return response(res, 404, false, 'Event tidak ditemukan');
     await eventService.update(req.params.id, req.body);
-    return response(res, 200, true, 'Event berhasil diperbarui');
+    const updated = await eventService.getById(req.params.id);
+    return response(res, 200, true, 'Event berhasil diperbarui', updated);
   } catch (err) { next(err); }
 };
 
 exports.remove = async (req, res, next) => {
   try {
-    await eventService.remove(req.params.id);
+    const deleted = await eventService.remove(req.params.id);
+    if (!deleted) return response(res, 404, false, 'Event tidak ditemukan');
     return response(res, 200, true, 'Event berhasil dihapus');
   } catch (err) { next(err); }
 };
 
 exports.search = async (req, res, next) => {
   try {
-    const data = await aiService.smartSearch(req.query.q);
+    const raw = await aiService.smartSearch(req.query.q);
+    const data = await eventService.attachStats(raw);
     return response(res, 200, true, 'Hasil pencarian cerdas', data);
   } catch (err) { next(err); }
 };
@@ -50,7 +55,8 @@ exports.recommend = async (req, res, next) => {
     const categories = req.query.categories ? req.query.categories.split(',').map((c) => c.trim()).filter(Boolean) : [];
     const limit = parseInt(req.query.limit, 10) || 10;
     const result = await aiService.getRecommendations(categories, limit, req.user?.id || null);
-    return response(res, 200, true, 'Rekomendasi event', result.events);
+    const data = await eventService.attachStats(result.events);
+    return response(res, 200, true, 'Rekomendasi event', data);
   } catch (err) { next(err); }
 };
 

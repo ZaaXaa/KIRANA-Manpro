@@ -12,4 +12,6 @@ const createEventSchema = Joi.object({
   category: Joi.string().allow('', null).optional(),
 });
 
-module.exports = { createEventSchema };
+const updateEventSchema = createEventSchema;
+
+module.exports = { createEventSchema, updateEventSchema };
