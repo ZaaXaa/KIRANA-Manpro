@@ -1,38 +1,25 @@
-const { Sequelize } = require('sequelize');
-const config = require('../config/database');
+const sequelize = require('../config/database');
+const { DataTypes } = require('sequelize');
 
-const sequelize = new Sequelize(
-  config.database,
-  config.username,
-  config.password,
-  {
-    host: config.host,
-    port: config.port || 3306,
-    dialect: 'mysql',
-    logging: false,
-    timezone: '+07:00',
-    define: {
-      charset: 'utf8mb4',
-      collate: 'utf8mb4_unicode_ci',
-    },
-  }
-);
+// 1. Import model bawaan (mereka otomatis mendaftarkan diri ke instance sequelize)
+const User = require('./user');
+const Event = require('./event');
+const Booking = require('./booking');
+const Ticket = require('./ticket');
 
-// Import models
-const userModel = require('./user');
-const eventModel = require('./event');
-const bookingModel = require('./booking');
-const ticketModel = require('./ticket');
-const notificationModel = require('./notification');
+// 2. Definisikan model Notification langsung di sini agar formatnya seragam
+const Notification = sequelize.define('Notification', {
+  id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  user_id: { type: DataTypes.INTEGER, allowNull: false },
+  message: { type: DataTypes.STRING, allowNull: false },
+  type: { type: DataTypes.STRING, defaultValue: 'info' },
+  is_read: { type: DataTypes.BOOLEAN, defaultValue: false }
+}, {
+  tableName: 'notifications',
+  timestamps: true
+});
 
-// Initialize models
-const User = userModel(sequelize);
-const Event = eventModel(sequelize);
-const Booking = bookingModel(sequelize);
-const Ticket = ticketModel(sequelize);
-const Notification = notificationModel(sequelize);
-
-// Define associations (relationships)
+// 3. Atur relasi (associations) antar tabel
 User.hasMany(Booking, { foreignKey: 'user_id', as: 'bookings' });
 Booking.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
@@ -45,11 +32,19 @@ Ticket.belongsTo(Booking, { foreignKey: 'booking_id', as: 'booking' });
 User.hasMany(Notification, { foreignKey: 'user_id', as: 'notifications' });
 Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 
+// 4. Export instance sequelize dan semua model
 module.exports = {
   sequelize,
+  // Huruf besar (untuk file baru seperti notificationService)
   User,
   Event,
   Booking,
   Ticket,
   Notification,
+  // Alias huruf kecil (untuk kompatibilitas file lama: authService, eventService, dll)
+  user: User,
+  event: Event,
+  booking: Booking,
+  ticket: Ticket,
+  notification: Notification,
 };
